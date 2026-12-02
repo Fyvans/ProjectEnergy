@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
 
 namespace ProjectEnergy.Web.Infrastructure;
 
@@ -10,13 +11,22 @@ namespace ProjectEnergy.Web.Infrastructure;
 /// nunca acedem ao backoffice e só veem o site com a palavra-passe definida em "Preview:Password".
 /// Sem palavra-passe configurada, todo o acesso externo é recusado.
 /// </summary>
-public class PreviewAccessMiddleware(RequestDelegate next, IConfiguration configuration, ILogger<PreviewAccessMiddleware> logger)
+public class PreviewAccessMiddleware(RequestDelegate next, IConfiguration configuration,
+    IOptions<SiteOptions> siteOptions, ILogger<PreviewAccessMiddleware> logger)
 {
     private const string Realm = "Project Energy - pre-visualizacao";
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!IsExternal(context.Request))
+        // Identificar acesso local pela ligação, nunca apenas pelo Host fornecido pelo cliente.
+        var directLocal = context.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip)
+            && IsLocalHost(context.Request.Host.Host)
+            && !context.Request.Headers.ContainsKey("Cf-Ray")
+            && !context.Request.Headers.ContainsKey("X-Forwarded-For")
+            && !context.Request.Headers.ContainsKey("X-Original-For")
+            && !context.Request.Headers.ContainsKey("X-Forwarded-Proto")
+            && !context.Request.Headers.ContainsKey("X-Original-Proto");
+        if (directLocal)
         {
             await next(context);
             return;
@@ -24,9 +34,18 @@ public class PreviewAccessMiddleware(RequestDelegate next, IConfiguration config
 
         if (context.Request.Path.StartsWithSegments("/umbraco", StringComparison.OrdinalIgnoreCase))
         {
+            context.Response.Headers.CacheControl = "no-store";
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }
+
+        if (!siteOptions.Value.PreviewEnabled)
+        {
+            await next(context);
+            return;
+        }
+
+        context.Response.Headers.CacheControl = "no-store";
 
         var password = configuration["Preview:Password"];
         if (string.IsNullOrEmpty(password))
@@ -47,17 +66,9 @@ public class PreviewAccessMiddleware(RequestDelegate next, IConfiguration config
         await next(context);
     }
 
-    private static bool IsExternal(HttpRequest request)
-    {
-        if (request.Headers.ContainsKey("Cf-Ray"))
-        {
-            return true;
-        }
-
-        var host = request.Host.Host;
-        return !(string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-                 || (IPAddress.TryParse(host.Trim('[', ']'), out var ip) && IPAddress.IsLoopback(ip)));
-    }
+    private static bool IsLocalHost(string host) =>
+        string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
+        || (IPAddress.TryParse(host.Trim('[', ']'), out var ip) && IPAddress.IsLoopback(ip));
 
     // Autenticação básica: o nome de utilizador é ignorado, só a palavra-passe conta.
     private static bool HasValidPassword(HttpRequest request, string expected)
@@ -78,7 +89,10 @@ public class PreviewAccessMiddleware(RequestDelegate next, IConfiguration config
             return false;
         }
 
-        var supplied = decoded[(decoded.IndexOf(':') + 1)..];
-        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(expected));
+        var separator = decoded.IndexOf(':');
+        if (separator < 0) return false;
+        var supplied = decoded[(separator + 1)..];
+        return CryptographicOperations.FixedTimeEquals(
+            SHA256.HashData(Encoding.UTF8.GetBytes(supplied)), SHA256.HashData(Encoding.UTF8.GetBytes(expected)));
     }
 }

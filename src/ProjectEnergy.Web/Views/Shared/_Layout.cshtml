@@ -1,4 +1,5 @@
 @inherits UmbracoViewPage
+@inject Microsoft.Extensions.Options.IOptions<ProjectEnergy.Web.Infrastructure.SiteOptions> SiteSettings
 @{
     var home = Model.Root();
     var culture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -11,6 +12,7 @@
     var demoNotice = home.Value<string>(ContentAliases.Props.DemoNotice);
     var email = home.Value<string>(ContentAliases.Props.ContactEmail);
     var phone = home.Value<string>(ContentAliases.Props.ContactPhone);
+    var canIndexPage = SiteSettings.Value.CanIndex && !Model.Value<bool>(ContentAliases.Props.IsDemoContent);
     string T(string key) => Umbraco.GetDictionaryValue(key) ?? key;
 }
 <!DOCTYPE html>
@@ -24,11 +26,13 @@
         <meta name="description" content="@description" />
     }
     @* Conteúdo de demonstração: não indexar até haver conteúdo aprovado e decisão de lançamento. *@
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="@(canIndexPage ? "index, follow" : "noindex, nofollow")" />
     <meta name="theme-color" content="#0a2a50" />
-    <link rel="canonical" href="@Model.Url(mode: UrlMode.Absolute)" />
-    <link rel="alternate" hreflang="pt" href="@Model.Url(culture: "pt", mode: UrlMode.Absolute)" />
-    <link rel="alternate" hreflang="en" href="@Model.Url(culture: "en", mode: UrlMode.Absolute)" />
+    <link rel="canonical" href="@SiteSettings.Value.AbsoluteUrl(Model.Url())" />
+    @foreach (var language in Model.Cultures.Keys)
+    {
+        <link rel="alternate" hreflang="@language" href="@SiteSettings.Value.AbsoluteUrl(Model.Url(culture: language))" />
+    }
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preload" href="/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

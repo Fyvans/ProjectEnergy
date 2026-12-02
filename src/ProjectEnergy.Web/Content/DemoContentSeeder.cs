@@ -15,13 +15,16 @@ namespace ProjectEnergy.Web.Content;
 public class DemoContentComposer : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
-        => builder.AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, DemoContentSeeder>();
+    {
+        builder.Services.AddTransient<ContentModelUpgrade>();
+        builder.AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, DemoContentSeeder>();
+    }
 }
 
 /// <summary>
 /// Cria, numa base de dados vazia, o modelo de conteúdo (idiomas, dicionário, tipos de documento, templates)
-/// e o conteúdo de demonstração. Não faz nada se o tipo "homePage" já existir — a partir daí o conteúdo
-/// é gerido no backoffice e nunca é sobrescrito por este código.
+/// e o conteúdo de demonstração. Em instalações existentes aplica apenas atualizações aditivas do modelo;
+/// valores editoriais e rascunhos não são sobrescritos nem publicados por este código.
 /// </summary>
 public class DemoContentSeeder(
     IRuntimeState runtimeState,
@@ -35,6 +38,8 @@ public class DemoContentSeeder(
     IMetricsConsentService metricsConsentService,
     IShortStringHelper shortStringHelper,
     IWebHostEnvironment environment,
+    Microsoft.Extensions.Options.IOptions<ProjectEnergy.Web.Infrastructure.SiteOptions> siteOptions,
+    ContentModelUpgrade modelUpgrade,
     ILogger<DemoContentSeeder> logger)
     : INotificationAsyncHandler<UmbracoApplicationStartedNotification>
 {
@@ -44,7 +49,9 @@ public class DemoContentSeeder(
 
     public async Task HandleAsync(UmbracoApplicationStartedNotification notification, CancellationToken cancellationToken)
     {
-        if (runtimeState.Level != RuntimeLevel.Run || contentTypeService.Get(HomePage) is not null)
+        if (runtimeState.Level != RuntimeLevel.Run) return;
+        await modelUpgrade.EnsureAsync();
+        if (!siteOptions.Value.SeedDemoContent || contentTypeService.Get(HomePage) is not null)
         {
             return;
         }
@@ -140,7 +147,12 @@ public class DemoContentSeeder(
             "workers, maintenance, welding, fabrication, composites, coating, safety, training", variant: false);
         await Expect(contentTypeService.CreateAsync(service, User), ServiceItem);
 
-        var content = await CreatePageTypeAsync(ContentPage, "Página de conteúdo", "icon-document", AddPageProperties);
+        var content = await CreatePageTypeAsync(ContentPage, "Página de conteúdo", "icon-document", type =>
+        {
+            AddPageProperties(type);
+            AddProperty(type, textstring, Props.SectionRole, "Secção da homepage", "content",
+                "Identificador único: about, hseq ou local-content. Partilhado por PT/EN.", variant: false);
+        });
         var careers = await CreatePageTypeAsync(CareersPage, "Página de carreiras", "icon-users", AddPageProperties);
         var contact = await CreatePageTypeAsync(ContactPage, "Página de contacto", "icon-message", AddPageProperties);
         var services = await CreatePageTypeAsync(ServicesPage, "Página de serviços", "icon-box", type =>
@@ -261,6 +273,7 @@ public class DemoContentSeeder(
             node.SetCultureName(page.Name.Pt, Pt);
             node.SetCultureName(page.Name.En, En);
             SetValues(node, page.Values);
+            if (page.DocType == ContentPage) node.SetValue(Props.SectionRole, SectionLinks.DemoRole(page.Name.En));
             node.SetValue(Props.IsDemoContent, true);
             SaveAndPublish(node, cultures);
 

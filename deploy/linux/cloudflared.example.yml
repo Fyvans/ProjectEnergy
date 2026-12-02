@@ -1,0 +1,8 @@
+tunnel: ALTERAR-UUID-DO-TUNEL
+credentials-file: /etc/cloudflared/ALTERAR-UUID-DO-TUNEL.json
+ingress:
+  - hostname: ALTERAR.dominio.ao
+    service: http://127.0.0.1:5134
+  - hostname: www.ALTERAR.dominio.ao
+    service: http://127.0.0.1:5134
+  - service: http_status:404

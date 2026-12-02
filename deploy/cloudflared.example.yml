@@ -1,0 +1,10 @@
+# Exemplo de túnel nomeado gerido localmente; nunca versionar o JSON de credenciais.
+# Substituir UUID, domínio e caminho. Em túnel gerido pelo dashboard, definir a mesma rota aí.
+tunnel: ALTERAR-UUID-DO-TUNEL
+credentials-file: C:\ProjectEnergy\private\ALTERAR-UUID-DO-TUNEL.json
+ingress:
+  - hostname: ALTERAR.dominio.ao
+    service: http://127.0.0.1:5134
+  - hostname: www.ALTERAR.dominio.ao
+    service: http://127.0.0.1:5134
+  - service: http_status:404

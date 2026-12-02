@@ -1,0 +1,28 @@
+{
+  "AllowedHosts": "localhost;127.0.0.1;[::1];ALTERAR.dominio.ao;www.ALTERAR.dominio.ao",
+  "Site": {
+    "PreviewEnabled": true,
+    "AllowIndexing": false,
+    "PublicBaseUrl": "https://ALTERAR.dominio.ao",
+    "SeedDemoContent": false
+  },
+  "Preview": { "Password": "" },
+  "ConnectionStrings": {
+    "umbracoDbDSN": "Data Source=|DataDirectory|/Umbraco.sqlite.db;Cache=Shared;Foreign Keys=True;Pooling=True",
+    "umbracoDbDSN_ProviderName": "Microsoft.Data.Sqlite"
+  },
+  "Umbraco": {
+    "CMS": {
+      "Unattended": { "InstallUnattended": false },
+      "Imaging": { "HMACSecretKey": "" }
+    }
+  },
+  "Contact": {
+    "Enabled": false,
+    "PrivacyApproved": false,
+    "PrivacyPolicyUrl": "",
+    "PrivacyPolicyUrls": { "pt": "", "en": "" },
+    "Recipient": "",
+    "Smtp": { "Host": "", "Port": 587, "UseTls": true, "From": "", "Username": "", "Password": "" }
+  }
+}

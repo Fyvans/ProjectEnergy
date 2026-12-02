@@ -19,6 +19,7 @@ public static class ContentAliases
         public const string Body = "body";
         public const string MetaDescription = "metaDescription";
         public const string IsDemoContent = "isDemoContent";
+        public const string SectionRole = "sectionRole";
 
         // Página inicial
         public const string HeroTitle = "heroTitle";

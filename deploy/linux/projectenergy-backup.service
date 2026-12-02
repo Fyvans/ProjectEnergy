@@ -1,0 +1,8 @@
+[Unit]
+Description=Project Energy offline SQLite backup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/lib/projectenergy/backup-linux.sh
+UMask=0077

@@ -41,45 +41,7 @@
                     <span class="demo-badge">@T("Demo.Badge")</span>
                 </div>
 
-                @* Sem <form>: neste incremento nada é enviado. *@
-                <fieldset disabled class="mt-8 space-y-5" aria-describedby="contact-disabled">
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <div>
-                            <label class="form-label" for="contact-name">@T("Form.Name")</label>
-                            <input id="contact-name" type="text" class="form-field" />
-                        </div>
-                        <div>
-                            <label class="form-label" for="contact-company">@T("Form.Company")</label>
-                            <input id="contact-company" type="text" class="form-field" />
-                        </div>
-                        <div>
-                            <label class="form-label" for="contact-email">@T("Form.Email")</label>
-                            <input id="contact-email" type="email" class="form-field" />
-                        </div>
-                        <div>
-                            <label class="form-label" for="contact-phone">@T("Form.Phone")</label>
-                            <input id="contact-phone" type="tel" class="form-field" />
-                        </div>
-                    </div>
-                    <div>
-                        <label class="form-label" for="contact-type">@T("Form.EnquiryType")</label>
-                        <select id="contact-type" class="form-field">
-                            <option>@T("Form.EnquiryQuote")</option>
-                            <option>@T("Form.EnquiryGeneral")</option>
-                            <option>@T("Form.EnquiryPartnership")</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label" for="contact-message">@T("Form.Message")</label>
-                        <textarea id="contact-message" rows="5" class="form-field"></textarea>
-                    </div>
-                    <label class="flex items-start gap-3 text-sm text-slate-600">
-                        <input type="checkbox" class="mt-0.5 size-4 rounded border-slate-300" />
-                        <span>@T("Form.Consent")</span>
-                    </label>
-                    <button type="button" class="btn-disabled w-full py-3.5">@T("Form.Send")</button>
-                </fieldset>
-                <p id="contact-disabled" class="mt-4 text-center text-xs text-slate-500">@T("Form.Disabled")</p>
+                <partial name="_ContactForm" model="Model" />
             </div>
         </div>
     </div>

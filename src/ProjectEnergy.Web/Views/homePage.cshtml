@@ -5,14 +5,12 @@
     string T(string key) => Umbraco.GetDictionaryValue(key) ?? key;
     IPublishedContent? Page(string alias) => Model.Children().FirstOrDefault(x => x.ContentType.Alias == alias);
 
-    var about = Model.Children().FirstOrDefault(x => x.ContentType.Alias == ContentAliases.ContentPage);
+    var about = SectionLinks.Find(Model, SectionLinks.About);
     var servicesPage = Page(ContentAliases.ServicesPage);
     var careersPage = Page(ContentAliases.CareersPage);
     var contactPage = Page(ContentAliases.ContactPage);
-    // Ordem das páginas de conteúdo na árvore: Sobre, HSEQ, Conteúdo Local.
-    var contentPages = Model.Children().Where(x => x.ContentType.Alias == ContentAliases.ContentPage).ToList();
-    var hseqPage = contentPages.ElementAtOrDefault(1);
-    var localPage = contentPages.ElementAtOrDefault(2);
+    var hseqPage = SectionLinks.Find(Model, SectionLinks.Hseq);
+    var localPage = SectionLinks.Find(Model, SectionLinks.LocalContent);
     var services = servicesPage?.Children().Take(6).ToList() ?? [];
     var email = Model.Value<string>(P.ContactEmail);
     var phone = Model.Value<string>(P.ContactPhone);
@@ -70,7 +68,7 @@
             <p class="text-lg leading-relaxed text-slate-600">@(Model.Value<string>(P.IntroText))</p>
             @if (about is not null)
             {
-                <a href="@about.Url()" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-navy-700 hover:text-navy-900">@T("Cta.LearnMore") @SiteIcons.Svg("arrow-right", "size-4")</a>
+                <a href="@about.Url()" data-home-section="about" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-navy-700 hover:text-navy-900">@T("Cta.LearnMore") @SiteIcons.Svg("arrow-right", "size-4")</a>
             }
         </div>
     </div>
@@ -108,7 +106,7 @@
             <p class="mt-4 flex-1 leading-relaxed text-slate-600">@(Model.Value<string>(P.HseqText))</p>
             @if (hseqPage is not null)
             {
-                <a href="@hseqPage.Url()" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-navy-700 hover:text-navy-900">@T("Cta.LearnMore") @SiteIcons.Svg("arrow-right", "size-4")</a>
+                <a href="@hseqPage.Url()" data-home-section="hseq" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-navy-700 hover:text-navy-900">@T("Cta.LearnMore") @SiteIcons.Svg("arrow-right", "size-4")</a>
             }
         </div>
         <div class="relative flex flex-col overflow-hidden rounded-xl bg-energy-700 p-10 text-white">
@@ -119,7 +117,7 @@
             <p class="relative mt-4 flex-1 leading-relaxed text-energy-50/90">@(Model.Value<string>(P.LocalContentText))</p>
             @if (localPage is not null)
             {
-                <a href="@localPage.Url()" class="relative mt-8 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-flame-300">@T("Cta.LearnMore") @SiteIcons.Svg("arrow-right", "size-4")</a>
+                <a href="@localPage.Url()" data-home-section="local-content" class="relative mt-8 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-flame-300">@T("Cta.LearnMore") @SiteIcons.Svg("arrow-right", "size-4")</a>
             }
         </div>
     </div>

@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
     <!--
       Default must match UmbracoAppLocalIcuVersion in ProjectEnergy.Web.csproj. Defined here too because this file
@@ -13,5 +14,15 @@
     <PackageVersion Include="Umbraco.Cms" Version="17.7.1" />
     <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.7.1" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="$(UmbracoAppLocalIcuVersion)" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageVersion Include="xunit" Version="2.9.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <!-- Versões das dependências transitivas do adaptador de imagens Umbraco. -->
+    <PackageVersion Include="SixLabors.ImageSharp" Version="3.2.1" />
+    <PackageVersion Include="SixLabors.ImageSharp.Web" Version="3.3.0" />
+    <!-- Correções patch das restantes dependências transitivas. -->
+    <PackageVersion Include="MessagePack" Version="3.1.9" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.13" />
   </ItemGroup>
 </Project>

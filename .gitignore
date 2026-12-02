@@ -245,6 +245,12 @@ ClientBin/
 *.dbproj.schemaview
 *.jfm
 *.pfx
+host-settings.json
+artifacts/
+TestResults/
+__pycache__/
+*.pyc
+deploy/*.credentials.json
 *.publishsettings
 orleans.codegen.cs
 

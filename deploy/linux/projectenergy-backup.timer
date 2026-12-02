@@ -1,0 +1,10 @@
+[Unit]
+Description=Project Energy daily backup
+
+[Timer]
+OnCalendar=*-*-* 03:10:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

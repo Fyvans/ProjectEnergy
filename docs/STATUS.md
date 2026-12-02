@@ -1,5 +1,44 @@
 # Estado do projeto
 
+## Publicação no Git autorizada — 02/12/2026
+
+O responsável autorizou o commit e envio das alterações para a main nesta data.
+As referências anteriores a trabalho sem commit/push descrevem o estado histórico.
+Esta entrega publica código e documentação; não instala a aplicação no Mac mini,
+não altera DNS e não ativa SMTP. Os testes manuais e a validação no Linux real
+continuam pendentes. O workflow Verify passa também a executar em pushes na main.
+
+## Passo 2 — instalação Linux preparada, acesso pendente
+
+Pacote local `artifacts/projectenergy-linux-install.tar.gz` criado (85 841 938 bytes),
+com aplicação linux-x64 corrigida, diagnóstico apenas de leitura, instalador inicial e modelos systemd.
+Verificados 3 013 ficheiros e hashes, permissões/LF dos scripts e rejeição de artefactos Windows/segredos.
+O instalador é conservador: --check não instala; --apply não substitui instalação existente nem inicia serviços.
+Falta o IP/nome do Mac mini, utilizador SSH, autenticação e permissões sudo. Não houve ligação nem instalação
+no Mac mini. Não considerar o passo 2 concluído. Sem commit/push e sem alteração da main.
+
+## ImageSharp corrigido localmente — 25/11/2026
+
+Atualizados ImageSharp para 3.2.1 e ImageSharp.Web para 3.3.0, mantendo Umbraco 17.7.1.
+Auditoria NuGet da solução: zero vulnerabilidades conhecidas reportadas. Passaram 42 testes unitários
+e os testes HTTP de imagem; publicação Linux atualizada. Sem commit/push; main preservada.
+Ver [evidência e limites](IMAGE-SECURITY.md). Os bloqueios de ImageSharp descritos no histórico de outubro
+abaixo foram resolvidos no código local; falta teste manual do responsável e teste no Mac mini.
+
+## Preparação local em revisão — 26/10/2026
+
+Continuação implementada: secções da homepage por identificador estável e privacidade por idioma.
+Testes atualizados: 31 xUnit; 43 verificações HTTP de atualização preservando conteúdo e versões;
+12 verificações de instalação nova. Publicação Linux regenerada. Detalhes em [CONTENT-MODEL.md](CONTENT-MODEL.md).
+
+Implementação sem commit em `codex/production-readiness`, numa cópia isolada do chat.
+Inclui configuração para PC/Cloudflare Tunnel, contacto SMTP condicionado à aprovação/configuração,
+SEO de lançamento, scripts de publicação/arranque/backup e testes. A main mantém `7e0f315`.
+Ver [guia de teste](PC-HOSTING.md) e [evidências e limitações](VALIDATION-2026-10-26.md).
+Não marcar lançamento como pronto: falta teste manual, ImageSharp, configuração no PC final,
+SMTP/privacidade, candidaturas e conteúdo aprovado. O domínio já existe segundo o cliente;
+falta confirmar acesso DNS e ligá-lo ao túnel. O plano de 08/10 abaixo é mantido como histórico.
+
 Atualizado a 2026-10-08. O backlog vive nas [issues do GitHub](https://github.com/Fyvans/ProjectEnergy/issues),
 organizado por [milestones](https://github.com/Fyvans/ProjectEnergy/milestones) (sprints de 2 semanas).
 

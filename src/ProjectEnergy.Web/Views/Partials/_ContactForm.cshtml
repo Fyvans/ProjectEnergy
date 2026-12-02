@@ -1,0 +1,51 @@
+@inherits UmbracoViewPage
+@inject Microsoft.Extensions.Options.IOptions<ProjectEnergy.Web.Forms.ContactOptions> ContactSettings
+@{
+    var en = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+    var culture = en ? "en" : "pt";
+    string Text(string pt, string english) => en ? english : pt;
+    string T(string key) => Umbraco.GetDictionaryValue(key) ?? key;
+    var result = TempData["ContactResult"] as string;
+}
+<div id="contact-form">
+    @if (!ContactSettings.Value.IsReadyForCulture(culture))
+    {
+        <p class="mt-6 text-sm text-slate-600">@Text("O envio de pedidos ainda não está disponível. Utilize os contactos apresentados nesta página.", "The enquiry form is not available yet. Please use the contact details on this page.")</p>
+    }
+    else
+    {
+        @if (result is not null)
+        {
+            <p role="status" class="mt-6 rounded-lg bg-slate-100 p-4 text-sm">
+                @(result == "sent" ? Text("Pedido enviado. Obrigado pelo contacto.", "Enquiry sent. Thank you for contacting us.")
+                    : result == "invalid" ? Text("Verifique os campos e aceite a política de privacidade. O pedido não foi enviado; preencha novamente os dados.", "Check the fields and accept the privacy policy. Your enquiry was not sent; please enter your details again.")
+                    : Text("Não foi possível enviar. Tente novamente ou utilize os contactos apresentados.", "We could not send your enquiry. Please try again or use the contact details provided."))
+            </p>
+        }
+        <form action="/forms/contact" method="post" class="mt-8 space-y-5">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Culture" value="@(en ? "en" : "pt")" />
+            <input type="hidden" name="ReturnUrl" value="@Model.Url()" />
+            <div class="hidden" aria-hidden="true">
+                <label for="contact-website">Website</label>
+                <input id="contact-website" name="Website" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div><label class="form-label" for="contact-name">@T("Form.Name")</label><input id="contact-name" name="Name" required maxlength="120" autocomplete="name" class="form-field" /></div>
+                <div><label class="form-label" for="contact-company">@T("Form.Company")</label><input id="contact-company" name="Company" maxlength="160" autocomplete="organization" class="form-field" /></div>
+                <div><label class="form-label" for="contact-email">@T("Form.Email")</label><input id="contact-email" name="Email" type="email" required maxlength="254" autocomplete="email" class="form-field" /></div>
+                <div><label class="form-label" for="contact-phone">@T("Form.Phone")</label><input id="contact-phone" name="Phone" type="tel" maxlength="40" autocomplete="tel" class="form-field" /></div>
+            </div>
+            <div>
+                <label class="form-label" for="contact-type">@T("Form.EnquiryType")</label>
+                <select id="contact-type" name="EnquiryType" class="form-field"><option value="quote">@T("Form.EnquiryQuote")</option><option value="general">@T("Form.EnquiryGeneral")</option><option value="partnership">@T("Form.EnquiryPartnership")</option></select>
+            </div>
+            <div><label class="form-label" for="contact-message">@T("Form.Message")</label><textarea id="contact-message" name="Message" required minlength="10" maxlength="5000" rows="5" class="form-field"></textarea></div>
+            <label class="flex items-start gap-3 text-sm text-slate-600">
+                <input name="Consent" type="checkbox" value="true" required class="mt-0.5 size-4" />
+                <span>@T("Form.Consent") <a class="underline" href="@ContactSettings.Value.PolicyUrl(culture)">@Text("Política de privacidade", "Privacy policy")</a></span>
+            </label>
+            <button type="submit" class="btn-primary w-full">@T("Form.Send")</button>
+        </form>
+    }
+</div>

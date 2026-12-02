@@ -2,6 +2,8 @@
 
 Website institucional da Project Energy em **Umbraco CMS 17 LTS** (.NET 10, C#, Razor) com Tailwind CSS.
 
+> Preparação de produção em revisão, sem commit: ver [alojamento no PC e plano de testes](docs/PC-HOSTING.md).
+
 > **Estado: fundação técnica com conteúdo de demonstração.**
 > Os textos seguem a estrutura dos requisitos do cliente mas **não foram aprovados**. Serviços,
 > certificações e contactos não estão confirmados; o website identifica-o em todas as páginas.
@@ -104,9 +106,10 @@ Nenhum ficheiro versionado contém credenciais ou connection strings de servidor
 
 ## Limitações deste incremento
 
-- Formulários de Contacto/RFQ e Carreiras são **apenas visuais**: sem envio, sem upload de CV.
-- `noindex, nofollow` em todas as páginas enquanto o conteúdo for de demonstração.
-- Sem analytics, cookies, mapas, sitemap ou serviços externos.
+- Contacto/RFQ: processamento e SMTP implementados, desativados até configuração e aprovação de privacidade.
+- Carreiras: apenas visual, sem envio nem upload de CV.
+- Indexação bloqueada por omissão; sitemap e robots dependem da configuração de lançamento.
+- Sem analytics ou mapas. Quando o contacto está ativo, são usados cookies técnicos de antiforgery/TempData.
 
 ## Decisões pendentes
 
