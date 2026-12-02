@@ -1,5 +1,14 @@
 # Estado do projeto
 
+## Permissão GitHub resolvida — 02/12/2026
+
+Autenticação GitHub CLI autorizada pelo responsável com a permissão workflow.
+Workflow Verify publicado na main no commit 2669f20 e execução automática iniciada:
+https://github.com/Fyvans/ProjectEnergy/actions/runs/46910968844
+As verificações Linux e Windows passaram: testes, imagens HTTP, publicação
+e carregamento dos dois artefactos para GitHub Actions concluídos com sucesso.
+O bloqueio de publicação descrito abaixo é histórico e está resolvido.
+
 ## Publicação no Git autorizada — 02/12/2026
 
 O responsável autorizou o commit e envio das alterações para a main nesta data.
