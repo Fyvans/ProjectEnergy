@@ -1,0 +1,40 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: ['main', 'codex/**']
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-22.04
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/ProjectEnergy.Web/package-lock.json
+      - run: npm ci
+        working-directory: src/ProjectEnergy.Web
+      - run: dotnet test ProjectEnergy.slnx -c Release --nologo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/smoke-test.py --images-only --configuration Release
+      - run: dotnet publish src/ProjectEnergy.Web/ProjectEnergy.Web.csproj -c Release -r ${{ matrix.rid }} --self-contained false -o artifacts/publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projectenergy-review-${{ matrix.rid }}
+          path: artifacts/publish
+# Não faz deploy, não altera main e não inclui BD, media ou configuração da máquina.
