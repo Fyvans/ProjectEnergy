@@ -6,7 +6,10 @@ O responsável autorizou o commit e envio das alterações para a main nesta dat
 As referências anteriores a trabalho sem commit/push descrevem o estado histórico.
 Esta entrega publica código e documentação; não instala a aplicação no Mac mini,
 não altera DNS e não ativa SMTP. Os testes manuais e a validação no Linux real
-continuam pendentes. O workflow Verify passa também a executar em pushes na main.
+continuam pendentes. Código, testes e documentação publicados no commit 15c6fff;
+42 testes passaram em Release. O workflow Verify ficou num commit local separado:
+o GitHub recusou publicá-lo porque a ligação OAuth não tem a permissão workflow.
+Ainda não há verificação automática desta entrega no GitHub Actions.
 
 ## Passo 2 — instalação Linux preparada, acesso pendente
 
